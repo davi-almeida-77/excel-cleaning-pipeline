@@ -26,15 +26,14 @@ JANUARY_MAP = {
 }
 
 FEBRUARY_MAP = {
-    "???": "order",
-    "???": "date",
-    "???": "customer",
-    "???": "product_code",
-    "???": "product_name",
-    "???": "quantity",
-    "???": "unit_price",
-    "???": "total",
-    "???": "sales_rep",
+    "sale_dt": "date",
+    "order_code": "order",
+    "customer_name": "customer",
+    "city": "city",
+    "sku": "product_code",
+    "quantity": "quantity",
+    "total_amount": "total",
+    "sales_rep": "sales_rep",
 }
 
 DERIVED_FROM = {
@@ -159,7 +158,7 @@ PARSERS = {
 }
 
 
-CLEAN_COLUMNS = ["order", "date", "customer", "product_code", "product_name", "quantity", "unit_price", "total"]
+CLEAN_COLUMNS = ["order", "date", "customer", "city", "product_code", "product_name", "quantity", "unit_price", "total"]
 
 CHANGED_FILL = PatternFill("solid", start_color="FFF2CC")
 CALCULATED_FILL = PatternFill("solid", start_color="DDEBF7")
@@ -320,7 +319,10 @@ def run(filename, column_map, line_spreadsheet):
 
     df = df.rename(columns=column_map)
 
-    df = df[df["order"].str.startswith("ORD-", na=False)].copy()
+    df["order"] = df["order"].str.strip().str.upper()
+    # df["city"] = df["city"].str.strip().str.capitalize()
+    # df["product_code"] = df["product_code"].str.strip().str.upper()     
+    df = df[df["order"].str.startswith("ORD-", na=False)].copy()   
 
     df = clean_customer(df)
 
@@ -328,9 +330,18 @@ def run(filename, column_map, line_spreadsheet):
         df = split_product(df)
 
     for col, parser in PARSERS.items():
+        if col not in df.columns:
+            continue
         df = apply_parser(df, col, parser)
 
+    if "unit_price" not in df.columns:
+        df["unit_price"] = df["total"] / df["quantity"]
+
     df = fill_totals(df)
+
+    for col in CLEAN_COLUMNS:
+        if col not in df.columns:
+            df[col] = pd.NA
 
     print(f"\n=== {filename} ===")
     print(df[CLEAN_COLUMNS + ["total_source"]])
@@ -339,7 +350,6 @@ def run(filename, column_map, line_spreadsheet):
     export_clean(df, TEST / f"{stem}_clean.xlsx")
     export_report(df, df_before, column_map, TEST / f"{stem}_report.xlsx")
 
-
 if __name__ == "__main__":
     run("sales_january_2026.xlsx", JANUARY_MAP, line_spreadsheet=5)
-    # run("sales_february_2026.xlsx", FEBRUARY_MAP, line_spreadsheet=0)
+    run("sales_february_2026.xlsx", FEBRUARY_MAP, line_spreadsheet=0)
