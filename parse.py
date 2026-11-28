@@ -320,8 +320,13 @@ def run(filename, column_map, line_spreadsheet):
     df = df.rename(columns=column_map)
 
     df["order"] = df["order"].str.strip().str.upper()
-    # df["city"] = df["city"].str.strip().str.capitalize()
-    # df["product_code"] = df["product_code"].str.strip().str.upper()     
+
+    if "city" in df.columns:
+        df["city"] = df["city"].str.strip().str.capitalize()
+
+    if "product_code" in df.columns:
+        df["product_code"] = df["product_code"].str.strip().str.upper()
+        
     df = df[df["order"].str.startswith("ORD-", na=False)].copy()   
 
     df = clean_customer(df)
