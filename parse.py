@@ -129,6 +129,7 @@ def fill_totals(df):
 def clean_customer(df):
     df["customer"] = df["customer"].str.strip().str.title()
     df["customer"] = df["customer"].replace(["Null", "Customer", "N/a"], pd.NA)
+    df["customer"] = df["customer"].str.strip().str.replace(r"\s+", " ", regex=True)
 
     return df
 
