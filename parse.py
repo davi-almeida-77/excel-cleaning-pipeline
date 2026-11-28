@@ -335,6 +335,12 @@ def run(filename, column_map, line_spreadsheet):
 
     if "product_code" in df.columns:
         df["product_code"] = df["product_code"].str.strip().str.upper()
+
+        df["product_code"] = df["product_code"].str.replace(
+        r"([A-Z]{3})(\d{3})",
+        r"\1-\2",
+        regex=True
+    )
         
     df = df[df["order"].str.startswith("ORD-", na=False)].copy()   
 
