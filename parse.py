@@ -36,6 +36,12 @@ FEBRUARY_MAP = {
     "sales_rep": "sales_rep",
 }
 
+
+CITY_ALIASES = {
+    "Sao Paulo": "São Paulo",
+    "Ny": "New York",
+}
+
 DERIVED_FROM = {
     "product_code": "product",
     "product_name": "product",
@@ -313,6 +319,8 @@ def split_product(df):
 
     return df
 
+
+
 def run(filename, column_map, line_spreadsheet):
     df = pd.read_excel(RAW / filename, header=line_spreadsheet)
 
@@ -323,7 +331,7 @@ def run(filename, column_map, line_spreadsheet):
     df["order"] = df["order"].str.strip().str.upper()
 
     if "city" in df.columns:
-        df["city"] = df["city"].str.strip().str.capitalize()
+        df["city"] = df["city"].str.strip().str.title().replace(CITY_ALIASES)
 
     if "product_code" in df.columns:
         df["product_code"] = df["product_code"].str.strip().str.upper()
