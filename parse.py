@@ -379,7 +379,3 @@ def run(filename, column_map, line_spreadsheet):
 if __name__ == "__main__":
     run("sales_january_2026.xlsx", JANUARY_MAP, line_spreadsheet=5)
     run("sales_february_2026.xlsx", FEBRUARY_MAP, line_spreadsheet=0)
-
-print(parse_number("-5"))
-print(parse_number("(150,00)"))
-print(parse_number("R$ -1.234,56"))
