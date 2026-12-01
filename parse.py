@@ -71,6 +71,8 @@ def parse_number(raw):
     if s == "":
         return float("nan"), "empty"
 
+    negative = "-" in s or ("(" in s and ")" in s)
+
 
     s = re.sub(r"[^0-9.,]", "", s)
 
@@ -98,9 +100,13 @@ def parse_number(raw):
             error = "ambiguous"
 
     try:
-        return float(s), error
+        value = float(s)
     except ValueError:
         return float("nan"), "not a number"
+
+    if negative:
+        value = -value
+    return value, error
     
 def parse_date(raw):
 
@@ -373,3 +379,7 @@ def run(filename, column_map, line_spreadsheet):
 if __name__ == "__main__":
     run("sales_january_2026.xlsx", JANUARY_MAP, line_spreadsheet=5)
     run("sales_february_2026.xlsx", FEBRUARY_MAP, line_spreadsheet=0)
+
+print(parse_number("-5"))
+print(parse_number("(150,00)"))
+print(parse_number("R$ -1.234,56"))
