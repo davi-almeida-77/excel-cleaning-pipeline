@@ -36,6 +36,15 @@ FEBRUARY_MAP = {
     "sales_rep": "sales_rep",
 }
 
+SALES_CONSOLIDATED = {
+    "order":"order",
+    "period":"period",
+    "customer":"customer",
+    "amount":"total",
+    "currency":"currency",
+    "source_file":"source_file",
+}
+
 
 CITY_ALIASES = {
     "Sao Paulo": "São Paulo",
@@ -132,10 +141,11 @@ def parse_date(raw):
 def fill_totals(df):
     df["total_source"] = "original"
 
-    missing_total = (df["total_error"] == "empty") & df["unit_price"].notna() & df["quantity"].notna()
-    df.loc[missing_total, "total"] = df["quantity"] * df["unit_price"]
-    df.loc[missing_total, "total_source"] = "calculated"
-
+    if "quantity" in df.columns and "unit_price" in df.columns:
+            missing_total = (df["total_error"] == "empty") & df["unit_price"].notna() & df["quantity"].notna()
+            df.loc[missing_total, "total"] = df["quantity"] * df["unit_price"]
+            df.loc[missing_total, "total_source"] = "calculated"
+            
     return df
 
 def clean_customer(df):
@@ -171,7 +181,7 @@ PARSERS = {
 }
 
 
-CLEAN_COLUMNS = ["order", "date", "customer", "city", "product_code", "product_name", "quantity", "unit_price", "total"]
+CLEAN_COLUMNS = ["order", "date", "customer", "city", "product_code", "product_name", "quantity", "unit_price", "total", "period", "source_file", "currency"]
 
 CHANGED_FILL = PatternFill("solid", start_color="FFF2CC")
 CALCULATED_FILL = PatternFill("solid", start_color="DDEBF7")
@@ -360,7 +370,7 @@ def run(filename, column_map, line_spreadsheet):
             continue
         df = apply_parser(df, col, parser)
 
-    if "unit_price" not in df.columns:
+    if "unit_price" not in df.columns and "quantity" in df.columns:
         df["unit_price"] = df["total"] / df["quantity"]
 
     df = fill_totals(df)
@@ -379,3 +389,4 @@ def run(filename, column_map, line_spreadsheet):
 if __name__ == "__main__":
     run("sales_january_2026.xlsx", JANUARY_MAP, line_spreadsheet=5)
     run("sales_february_2026.xlsx", FEBRUARY_MAP, line_spreadsheet=0)
+    run("sales_consolidated.xlsx", SALES_CONSOLIDATED, line_spreadsheet=0)
